@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منصة مسار الجامعية</title>
+<meta name="claude:search" content="منصة مسار الجامعية لكلية التربية النوعية، قسم تكنولوجيا التعليم. يدخل الطالب باسمه ويختار مستواه ومواعيد مواده، ويتابع تكليفاته ونسبة إنجازه، ويقيّم الدكتور الحلول ويتابع مدير النظام النشاط.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--card:#fff;--ink:#0a2540;--mute:#566a7d;--line:#e2e8f0;--pri:#1b4965;--on:#fff;--acc:#1e6b4f;--bad:#8a5a10}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a22;--card:#16242f;--ink:#e6eef5;--mute:#9db0c0;--line:#2a3d4b;--pri:#8cc3e0;--on:#0b2030;--acc:#7fceaa;--bad:#e8bd72}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a22;--card:#16242f;--ink:#e6eef5;--mute:#9db0c0;--line:#2a3d4b;--pri:#8cc3e0;--on:#0b2030;--acc:#7fceaa;--bad:#e8bd72}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem;box-shadow:0 1px 3px #1b49650d}
+body{line-height:1.75}.chip{font-size:.75rem;font-weight:700;border-radius:99px;padding:.15rem .7rem;background:color-mix(in srgb,currentColor 11%,transparent);white-space:nowrap}
+.btn{background:var(--pri);color:var(--on);border-radius:10px;padding:.55rem 1rem;font-weight:700}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:.45rem .8rem}
+.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.in{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.6rem}
+.m{color:var(--mute)}.bad{color:var(--bad)}.acc{color:var(--acc)}
+.logo{width:3rem;height:3rem;border:2px dashed var(--acc);border-radius:50%;display:grid;place-items:center;font-size:.65rem;color:var(--acc);text-align:center;flex:none}
+button:focus-visible,.in:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+:root{--pri:#0a2540;--tq:#0b7f8b;--gold:#c9a24a;--bg:#f3f6fa;--line:#e2e8f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tq:#5fd0da;--gold:#e0bd6a}}
+:root[data-theme=dark]{--tq:#5fd0da;--gold:#e0bd6a}
+body{font-family:'Cairo','Tajawal',Tahoma,sans-serif;line-height:1.7}
+.card{border-radius:18px;box-shadow:0 1px 2px #0a25400a,0 8px 24px -14px #0a254044}
+.btn{background:var(--pri);transition:background .2s,transform .2s,box-shadow .2s}
+.btn:hover{background:var(--tq);transform:translateY(-1px);box-shadow:0 6px 16px -8px var(--tq)}
+.ghost{transition:border-color .2s,background .2s}.ghost:hover{border-color:var(--tq)}
+.hdr{background:var(--card);box-shadow:0 2px 14px -8px #0a254066;border-bottom:3px solid;border-image:linear-gradient(90deg,var(--gold),var(--tq),var(--gold)) 1}
+.hero{background:linear-gradient(135deg,#0a2540 0%,#12456e 55%,#0b7f8b 130%);color:#fff;border-radius:24px;position:relative;overflow:hidden}
+.pill{background:#ffffff1f;border:1px solid #ffffff33;border-radius:99px;padding:.15rem .8rem}
+.portal{transition:transform .25s,border-color .25s,box-shadow .25s}
+.portal:hover{transform:translateY(-6px);border-color:var(--tq);box-shadow:0 16px 32px -16px #0a254066}
+.portal:hover .btn{background:var(--tq)}
+.ibox{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tq) 14%,transparent);color:var(--tq)}
+.fade{animation:up .5s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="min-h-screen">
+<div id="app"></div>
+<div id="toast" role="status" class="fixed bottom-4 inset-x-4 mx-auto max-w-sm card text-center font-bold hidden z-20"></div>
+<script>
+const KEY='masar-v1',DAY=864e5,
+DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'],
+TIMES=['8:00 – 9:30','10:00 – 11:30','12:00 – 1:30'],
+LV=['الأول','الثاني','الثالث','الرابع'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db,view='home',cur=null,role='',bell=false,pending='';
+
+const courses=l=>Array.from({length:10+(db?.added?.[l]||0)},(_,i)=>({i,...info(`L${l}-M${String(i+1).padStart(2,'0')}`,i),
+ slots:[{d:i%5,t:Math.floor(i/5)%3},{d:(i+2)%5,t:(1+Math.floor(i/5))%3}]}));
+const tasks=c=>(c.i<10?[0,1]:[]).map(k=>({id:c.code+'-T'+(k+1),c,title:k?'مشروع قصير':'واجب تطبيقي',
+ skill:SK[(c.i+k)%4],due:db.base+((c.i*3+k*9)%21-3)*DAY})).concat(db.tasks.filter(t=>t.code===c.code).map(t=>({...t,c,added:1})));
+const all=()=>courses(me().level).flatMap(tasks);
+const me=()=>db.students[db.current];
+
+const fresh=()=>({v:4,base:new Date().setHours(23,59,0,0),students:{},current:null,tasks:[],content:[],meta:{},added:{},appts:[],dr:{},docs:{}});
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||db.v!==4)db=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('تعذّر الحفظ في هذا المتصفح')}};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),2800)}
+const date=ms=>new Date(ms).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+
+function status(t){
+ const s=me().subs[t.id];
+ if(s&&s.grade!=null)return['تم التقييم: '+s.grade+' من 100','acc',0];
+ if(s)return[s.at>t.due?'قيد المراجعة (متأخر)':'قيد المراجعة','m',0];
+ if(t.due<Date.now())return['متأخر','bad',1];
+ if(t.due-Date.now()<3*DAY)return['موعده قريب','bad',1];
+ return['مطلوب','m',0];
+}
+const pct=list=>list.length?Math.round(list.filter(t=>me().subs[t.id]).length/list.length*100):0;
+const bar=(p,label)=>`<div class="flex justify-between text-sm mb-1"><span>${label}</span><b>${p}%</b></div><div class="h-2 rounded-full overflow-hidden" style="background:var(--line)" role="progressbar" aria-valuenow="${p}"><div class="h-full" style="width:${p}%;background:var(--pri)"></div></div>`;
+const brand=`<div class="flex items-center justify-between gap-2 sm:gap-4"><div class="bg-white rounded-xl p-1.5 shadow-sm border flex-none" style="border-color:#e2e8f0"><img class="h-12 sm:h-16 w-auto" alt="شعار كلية التربية النوعية" src="data:image/png;base64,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"></div><div class="text-center min-w-0"><b class="block text-3xl sm:text-5xl font-extrabold leading-tight" style="color:var(--pri)">مسار</b><span class="block mx-auto" style="height:3px;width:2.5rem;background:var(--gold);border-radius:2px"></span><div class="m text-xs sm:text-base mt-1">كلية التربية النوعية – قسم تكنولوجيا التعليم</div></div><div class="bg-white rounded-xl p-1.5 shadow-sm border flex-none" style="border-color:#e2e8f0"><img class="h-12 sm:h-16 w-auto" alt="شعار قسم تكنولوجيا التعليم" src="data:image/png;base64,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"></div></div>`;
+const footer=`<footer class="text-center m text-sm py-8 mt-6 border-t" style="border-color:var(--line)">© 2026 منصة مسار · جامعة عين شمس · كلية التربية النوعية – قسم تكنولوجيا التعليم</footer>`;
+const field=(id,label,type='text',v='')=>`<label class="block text-sm">${label}<input id="${id}" type="${type}" value="${v}" class="in mt-1"></label>`;
+
+const hash=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0};
+const ico=p=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={student:ico('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),doctor:ico('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h6"/>'),admin:ico('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>')};
+const PORT={student:['الطالب','الجدول والتكليفات','دخول كطالب'],doctor:['المعلم / الدكتور','المحتوى والتقييم','دخول كمعلم'],admin:['مدير النظام','المتابعة وإدارة الجداول','دخول كمدير']};
+const PW={student:'1234',admin:'2026'},LVPW={L1:1,L2:2,L3:3,L4:4};
+function authView(){
+ const go=(a,v,t,c='btn w-full')=>`<button class="${c}" data-a="${a}" data-v="${v}">${t}</button>`;
+ const reg=view==='register',r=reg?'student':role;let x;
+ if(!r)x=`<section class="hero p-6 sm:p-12 fade"><svg class="absolute -left-8 -bottom-8 w-56 sm:w-80 opacity-30" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="30"/><path d="M10 100h180M100 10v180M36 36l128 128M164 36 36 164"/><circle cx="100" cy="100" r="5" fill="#c9a24a" stroke="none"/><circle cx="164" cy="36" r="4" fill="#fff"/><circle cx="36" cy="164" r="4" fill="#fff"/></svg><div class="relative max-w-xl"><h1 class="text-3xl sm:text-5xl font-extrabold leading-snug">مرحبًا بك في منصة مسار</h1><p class="mt-3 text-base sm:text-xl" style="opacity:.92">بوابتك الذكية لإدارة ومتابعة العملية التعليمية</p><div class="flex flex-wrap gap-2 mt-6 text-sm"><span class="pill">جدول دراسي ذكي</span><span class="pill">متابعة التكليفات</span><span class="pill">قياس المهارات</span></div></div></section>
+ <section><h2 class="font-bold text-xl mb-4">اختر بوابة الدخول</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">${Object.entries(PORT).map(([k,[t,d,b]],i)=>`<div class="card portal flex flex-col items-center text-center gap-3 p-6 fade" style="animation-delay:${i*80}ms"><div class="ibox">${ICON[k]}</div><b class="text-xl">${t}</b><p class="m text-sm">${d}</p>${go('role',k,b)}</div>`).join('')}</div></section>`;
+ else{
+  const form=reg?`<p>أهلًا بك يا <b>${esc(pending)}</b>. اختر مستواك الدراسي لإكمال التسجيل.</p><label class="block text-sm">المستوى الدراسي<select id="level" class="in mt-1"><option value="">اختر المستوى</option>${LV.map((l,i)=>`<option value="${i+1}">المستوى ${l}</option>`).join('')}</select></label>`+go('register','','ابدأ')
+  :field('nm','الاسم')+field('pw',r==='doctor'?'كلمة مرور المستوى':'كلمة المرور','password')+go(r==='student'?'login':r==='doctor'?'doc':'admin','','دخول');
+  x=`<div class="max-w-md mx-auto space-y-5 fade"><div class="flex items-center gap-4"><div class="ibox">${ICON[r]}</div><div><h1 class="text-2xl font-bold">${reg?'تسجيل طالب جديد':PORT[r][2]}</h1><p class="m text-sm">${PORT[r][1]}</p></div></div><div class="card space-y-3">${form}</div>${go('back','','رجوع للبوابات','m w-full')}</div>`;
+ }
+ return `<header class="hdr"><div class="max-w-5xl mx-auto p-3 sm:p-4">${brand}</div></header><main class="max-w-5xl mx-auto p-4 sm:p-6 space-y-8">${x}</main>${footer}`;
+}
+const SK=['التصميم التعليمي','إنتاج الوسائط','البرمجة التعليمية','التقويم الإلكتروني'],
+DR=['د. منى السيد','د. أحمد فؤاد','د. هبة سالم','د. كريم عادل'];
+function info(code,i){const m=db?.meta?.[code]||{};return{name:m.name||'المادة '+(+code.slice(-2)),show:m.show||code,code}}
+const drOf=code=>DR[(+code[1]+ +code.slice(-2))%4];
+const every=()=>[1,2,3,4].flatMap(courses);
+const enrolled=c=>Object.values(db.students).filter(s=>s.slots[c.code]!=null);
+const subsOf=list=>list.flatMap(c=>tasks(c).flatMap(t=>Object.values(db.students).filter(s=>s.subs[t.id]).map(s=>({s,t,x:s.subs[t.id]}))));
+const rate=(a,b)=>b?Math.round(a/b*100):0;
+
+db.added=db.added||{};db.dr=db.dr||{};Object.assign(DR,db.dr);
+db.appts=db.appts||[];
+let tab='',modal=null;
+const chip=(t,c)=>`<span class="chip ${c}">${t}</span>`;
+const btn=(label,a,v='',cls='btn')=>`<button class="${cls}" data-a="${a}" data-v="${v}">${label}</button>`;
+const grid=x=>`<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${x}</div>`;
+const kpis=l=>`<div class="grid grid-cols-2 md:grid-cols-4 gap-4">${l.map(([n,v])=>`<div class="card"><div class="m text-sm">${n}</div><div class="text-3xl font-bold">${v}</div></div>`).join('')}</div>`;
+const tabs=l=>`<nav class="flex gap-2 overflow-x-auto pb-1">${l.map(([k,n])=>btn(n,'tab',k,'ghost whitespace-nowrap '+(tab===k?'on':''))).join('')}</nav>`;
+const page=(who,sub,content,bell='')=>`<header class="hdr"><div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3">${brand}</div><div class="max-w-5xl mx-auto px-4 py-2 mt-2 flex flex-wrap items-center gap-3 text-sm border-t" style="border-color:var(--line)"><div class="flex flex-wrap items-center gap-3"><div><b>${who}</b><div class="m">${sub}</div></div>${bell}${btn('تبديل الدور / خروج','logout','','ghost')}</div></div></header><main class="max-w-5xl mx-auto p-4 md:p-6 space-y-6">${content}</main>${footer}`;
+const item=(title,sub,right)=>`<div class="card flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><b>${title}</b><div class="m text-sm">${sub}</div></div><div class="flex items-center gap-3">${right}</div></div>`;
+const list=(x,empty)=>`<div class="space-y-3">${x.join('')||`<p class="card m">${empty}</p>`}</div>`;
+const slotText=(c,k)=>DAYS[c.slots[k].d]+' '+TIMES[c.slots[k].t];
+const slotButtons=(c,sel)=>`<div class="grid gap-2">${c.slots.map((s,k)=>btn(slotText(c,k),'slot',c.i+'-'+k,'ghost '+(sel===k?'on':''))).join('')}</div>`;
+const taskItem=t=>{const[l,c]=status(t);return item(t.title,t.c.name+' · '+date(t.due),chip(l,c)+btn('التفاصيل','task',t.id,'ghost'))};
+
+function studentView(){
+ const s=me(),cs=courses(s.level),ts=all(),open=ts.filter(t=>!s.subs[t.id]).sort((a,b)=>a.due-b.due),n=cs.filter(c=>s.slots[c.code]!=null).length;
+ const alerts=open.filter(t=>status(t)[2]||(t.added&&s.slots[t.c.code]!=null)),news=db.content.filter(x=>s.slots[x.code]!=null).slice(-3);
+ const bell=`<button class="ghost" data-a="bell" aria-label="الإشعارات">🔔 ${alerts.length+news.length}</button>`;
+ let x;
+ if(view==='course'){
+  const c=cs[cur],k=s.slots[c.code];
+  x=btn('رجوع للمواد','tab','courses','ghost')+item(c.name+' · '+c.show,k==null?'لم تحجز ميعادًا بعد':slotText(c,k),s.locked?chip('مثبت','acc'):btn(k==null?'اختر الميعاد':'تغيير الميعاد','pick',c.i))+
+  `<div class="card">${bar(pct(tasks(c)),'إنجاز المادة')}</div><h2 class="font-bold">المحتوى الدراسي</h2>`+
+  list([...['مقدمة المقرر وخطته','المحاضرة الأولى','المحاضرة الثانية'].map(t=>({title:t,text:'سيضيف الدكتور مواد هذه المحاضرة هنا.'})),...db.content.filter(y=>y.code===c.code)].map(y=>`<details class="card"><summary class="cursor-pointer font-bold">${y.title}</summary><p class="m text-sm break-words mt-2">${/^https?:\/\//.test(y.text)?`<a class="underline" target="_blank" rel="noopener" href="${y.text}">${y.text}</a>`:y.text}</p></details>`))+
+  `<h2 class="font-bold">تكليفات المادة</h2>`+list(tasks(c).map(taskItem));
+ }else{
+  if(!['courses','tasks','schedule','appts'].includes(tab))tab='courses';
+  x=`<h1 class="text-2xl font-bold">أهلًا بك في المنصة يا ${esc(s.name)}</h1>`+
+  kpis([['الإنجاز الكلي',pct(ts)+'%'],['تكليفات مطلوبة',open.length],['قريبة أو متأخرة',open.filter(t=>status(t)[2]).length],['مواعيد محجوزة',n+'/'+cs.length]])+
+  tabs([['courses','المواد'],['tasks','التكليفات والإنجاز'],['schedule','الجدول الدراسي'],['appts','المواعيد الجامعية']]);
+  if(tab==='courses')x+=grid(cs.map(c=>{const k=s.slots[c.code];return `<div class="card space-y-4"><div><b class="text-lg">${c.name}</b><div class="m text-sm" dir="ltr" style="text-align:right">${c.show}</div></div>${chip(k==null?'بانتظار الحجز':slotText(c,k),k==null?'bad':'acc')}${bar(pct(tasks(c)),'الإنجاز')}${btn('فتح المادة','open',c.i,'btn w-full')}</div>`}).join(''));
+  if(tab==='tasks')x+=list(open.map(taskItem),'سلّمت كل التكليفات.')+`<details class="card"><summary class="font-bold cursor-pointer">التسليمات السابقة</summary><div class="space-y-3 mt-3">${ts.filter(t=>s.subs[t.id]).map(taskItem).join('')}</div></details><details class="card"><summary class="font-bold cursor-pointer">إنجاز كل مادة</summary><div class="space-y-3 mt-3">${cs.map(c=>bar(pct(tasks(c)),c.name)).join('')}</div></details>`;
+  if(tab==='appts')x+=`<div class="card space-y-3"><h2 class="font-bold">حجز موعد جامعي</h2><label class="block text-sm">الخدمة<select id="as" class="in">${['مدير النظام','المرشد الأكاديمي','رئاسة القسم'].map(o=>`<option>${o}</option>`).join('')}</select></label>${field('ad','التاريخ','date')}<label class="block text-sm">الساعة<select id="at" class="in">${['9:00','10:00','11:00','12:00','1:00'].map(o=>`<option>${o}</option>`).join('')}</select></label>${btn('احجز','book','','btn w-full')}</div>`+list(db.appts.filter(p=>p.sid===s.id).map(p=>item(p.service,date(new Date(p.d+'T12:00'))+' · '+p.t,btn('إلغاء','unbook',p.id,'ghost'))),'لا توجد مواعيد محجوزة.');
+  if(tab==='schedule')x+=(s.locked?`<div class="card font-bold" style="border-color:var(--acc)">انتهيت من التسجيل — في حال رغبتك بتغيير أي موعد يرجى الرجوع إلى مدير النظام</div>`:`<div class="card space-y-3"><p>اخترت ${n} من ${cs.length}. التثبيت يتم مرة واحدة فقط.</p>${btn('تثبيت الجدول','ask')}</div>`)+`<div class="card overflow-x-auto"><table class="w-full text-sm text-center" style="min-width:34rem"><tr><th class="p-3">اليوم</th>${TIMES.map(t=>`<th>${t}</th>`).join('')}</tr>${DAYS.map((d,di)=>`<tr class="border-t" style="border-color:var(--line)"><th class="p-3">${d}</th>${TIMES.map((_,ti)=>{const c=cs.find(c=>{const y=c.slots[s.slots[c.code]];return y&&y.d===di&&y.t===ti});return `<td class="p-1">${c?btn(c.name,'open',c.i,'ghost w-full'):'<span class="m">—</span>'}</td>`}).join('')}</tr>`).join('')}</table></div>`+(s.locked?'':list(cs.filter(c=>s.slots[c.code]==null).map(c=>item(c.name,c.show,btn('اختر الميعاد','pick',c.i,'ghost'))),'اخترت مواعيد كل المواد. اضغط تثبيت الجدول.'));
+ }
+ return page(esc(s.name),'المستوى '+LV[s.level-1],x,bell);
+}
+
+const done=r=>r.x.grade!=null,mastered=x=>x.mastery??x.grade>=75;
+function results(cs){
+ const g=subsOf(cs).filter(done),ok=a=>rate(a.filter(r=>r.x.grade>=50).length,a.length);
+ const ids=[...new Set(g.map(r=>r.t.id))];
+ return `<div class="card space-y-4">${bar(ok(g),'نسبة النجاح العامة')}<h2 class="font-bold">قياس المهارات</h2>${SK.map(n=>{const a=g.filter(r=>r.t.skill===n),p=rate(a.filter(r=>mastered(r.x)).length,a.length);return `<div class="flex justify-between gap-2"><span>${n}</span>${a.length?chip((p>=60?'متقنة ':'تحتاج مراجعة ')+p+'%',p>=60?'acc':'bad'):chip('لم تقيّم','m')}</div>`}).join('')}</div>${cs.length===1?`<div class="card space-y-3"><h2 class="font-bold">نجاح كل تاسك</h2>${ids.map(id=>{const a=g.filter(r=>r.t.id===id);return bar(ok(a),a[0].t.title)}).join('')||'<p class="m">لا توجد تقييمات بعد.</p>'}</div>`:''}`;
+}
+const success=a=>rate(a.filter(r=>r.x.grade>=50).length,a.length)+'%';
+
+function docView(){
+ const c=every().find(c=>c.code===db.doc),st=enrolled(c),subs=subsOf([c]).sort((a,b)=>done(a)-done(b)),g=subs.filter(done);
+ if(!['students','publish','subs','results'].includes(tab))tab='students';
+ let x=`<label class="block font-bold">المادة<select id="pickcode" class="in mt-1" style="background:var(--card)">${every().filter(o=>+o.code[1]===+c.code[1]).map(o=>`<option value="${o.code}" ${o.code===c.code?'selected':''}>${o.show} · ${o.name}</option>`).join('')}</select></label>`+
+ kpis([['الطلاب المسجلون',st.length],['قيد المراجعة',subs.length-g.length],['تم التقييم',g.length],['نسبة النجاح',success(g)]])+
+ tabs([['students','الطلاب'],['publish','المحتوى والتاسكات'],['subs','التسليمات'],['results','النتائج والمهارات']]);
+ if(tab==='students')x+=list(st.map(s=>item(esc(s.name),slotText(c,s.slots[c.code]),chip(s.locked?'جدول مثبت':'لم يثبّت الجدول',s.locked?'acc':'m'))),'لم يسجل أحد في هذه المادة بعد.');
+ if(tab==='publish')x+=`<div class="flex flex-wrap gap-3">${btn('رفع محتوى دراسي','form','content')}${btn('رفع تاسك جديد','form','task')}</div>`+list([...db.content.filter(y=>y.code===c.code).map(y=>item(y.title,'محتوى دراسي','')),...db.tasks.filter(t=>t.code===c.code).map(t=>item(t.title,'تاسك · '+date(t.due),chip(t.skill,'m')))],'لم ترفع شيئًا بعد.');
+ if(tab==='subs')x+=list(subs.map(({s,t,x:y})=>item(esc(s.name),t.title,chip(y.grade==null?'قيد المراجعة':'تم التقييم '+y.grade,y.grade==null?'bad':'acc')+btn('مراجعة','review',esc(s.id)+'|'+t.id,'ghost'))),'لا توجد تسليمات بعد.');
+ if(tab==='results')x+=results([c]);
+ return page(esc(db.docName||'المعلم'),'معلم / دكتور · المستوى '+LV[+c.code[1]-1]+' · '+c.name,x);
+}
+
+function adminView(){
+ const cs=every(),st=Object.values(db.students),lv=db.lv||1,su=subsOf(cs),lc=courses(lv);
+ const avg=a=>{let d=0,n=0;a.forEach(s=>courses(s.level).flatMap(tasks).forEach(t=>{n++;if(s.subs[t.id])d++}));return rate(d,n)};
+ if(!['levels','doctors','results','accounts','manage'].includes(tab))tab='levels';
+ const levels=`<div class="flex flex-wrap gap-2">${LV.map((l,i)=>btn('المستوى '+l,'lv',i+1,'ghost '+(lv===i+1?'on':''))).join('')}</div>`;
+ const table=(heads,rows)=>`<div class="card overflow-x-auto"><table class="w-full text-sm text-center" style="min-width:36rem"><tr>${heads.map(x=>`<th class="p-3">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr class="border-t" style="border-color:var(--line)">${r.map(x=>`<td class="p-3">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ let x=kpis([['الطلاب',st.length],['متوسط الإنجاز',avg(st)+'%'],['نسبة النجاح',success(su.filter(done))],['تسليمات تمت مراجعتها',su.filter(done).length+'/'+su.length]])+tabs([['levels','المستويات'],['doctors','نشاط الدكاترة'],['results','نتائج المواد'],['accounts','الحسابات'],['manage','المواد والأكواد']]);
+ if(tab==='levels')x+=grid(LV.map((l,i)=>{const a=st.filter(s=>s.level===i+1);return `<div class="card space-y-3"><b>المستوى ${l}</b><div class="m">${a.length} طالب</div>${bar(avg(a),'متوسط الإنجاز')}</div>`}).join(''));
+ if(tab==='doctors')x+=levels+table(['كود المادة','الدكتور','المحتوى','التاسكات','التسليمات','المراجَعة','المتابعة'],lc.map(c=>{const a=subsOf([c]),d=a.filter(done).length;return[c.show,esc(db.docs[c.code]||'—'),db.content.filter(y=>y.code===c.code).length,db.tasks.filter(y=>y.code===c.code).length,a.length,d,rate(d,a.length)+'%']}));
+ if(tab==='results')x+=levels+table(['المادة','الكود','نسبة النجاح','المهارات المتقنة','تحتاج مراجعة'],lc.map(c=>{const g=subsOf([c]).filter(done),sk=SK.map(n=>{const a=g.filter(r=>r.t.skill===n);return a.length?[n,rate(a.filter(r=>mastered(r.x)).length,a.length)>=60]:null}).filter(Boolean),names=ok=>sk.filter(k=>k[1]===ok).map(k=>k[0]).join('، ')||'—';return[c.name,c.show,g.length?success(g):'—',names(true),names(false)]}))+results(cs);
+ if(tab==='accounts')x+=list(st.map(s=>item(esc(s.name),'المستوى '+LV[s.level-1],chip(s.locked?'الجدول مثبت':'غير مثبت',s.locked?'acc':'bad')+btn('الجدول','sched',esc(s.id),'ghost')+btn('تعديل','acc',esc(s.id),'ghost')+btn('حذف','del',esc(s.id),'ghost'))),'لا توجد حسابات.');
+ if(tab==='accounts')x+=`<h2 class="font-bold">المواعيد الجامعية المحجوزة</h2>`+list(db.appts.filter(p=>db.students[p.sid]).map(p=>item(esc(db.students[p.sid].name),p.service+' · '+p.d+' · '+p.t,'')),'لا توجد حجوزات.');
+ if(tab==='manage')x+=levels+btn('إضافة مادة','form','new')+list(lc.map(c=>item(c.name,c.show,btn('تعديل','form',c.code,'ghost'))),'');
+ return page(esc(db.adminName||'مدير النظام'),'مدير النظام',x);
+}
+function modalView(){
+ if(!modal)return'';
+ const{type,v}=modal;let title,x;
+ if(type==='pick'){const c=courses(me().level)[v];title='ميعاد '+c.name;x=slotButtons(c,me().slots[c.code])}
+ if(type==='bell'){const s=me();title='الإشعارات';x=db.content.filter(y=>s.slots[y.code]!=null).slice(-3).map(y=>`<p>محتوى جديد في ${info(y.code).name}: ${y.title}</p>`).join('')+all().filter(t=>!s.subs[t.id]&&(status(t)[2]||(t.added&&s.slots[t.c.code]!=null))).map(taskItem).join('')||'<p class="m">لا توجد إشعارات.</p>'}
+ if(type==='task'){const t=all().find(t=>t.id===v),s=me().subs[v],[l,c]=status(t);title=t.title;x=`${chip(l,c)}<p>${t.desc||'نفّذ المطلوب وأرسل الحل قبل الموعد.'}</p><p class="m text-sm">${t.c.name} · المهارة: ${t.skill}<br>آخر موعد: ${date(t.due)}</p>`+
+  (s?`<p class="break-words">حلّك: ${esc(s.text)} ${esc(s.file)}</p>${s.grade==null?btn('تعديل الحل','unsend',v,'ghost'):`<p>${chip(mastered(s)?'أتقنت المهارة':'المهارة تحتاج مراجعة',mastered(s)?'acc':'bad')} ${s.note||''}</p>`}`
+  :`<textarea id="x-${v}" class="in" rows="3" placeholder="اكتب الحل أو ضع رابطه" aria-label="الحل"></textarea><input id="f-${v}" type="file" class="text-sm max-w-full" aria-label="إرفاق ملف">${btn('إرسال الحل','send',v,'btn w-full')}`)}
+ if(type==='review'){const[id,tid]=v.split('|'),s=db.students[id],y=s.subs[tid];title='تقييم حل '+esc(s.name);x=`<p class="break-words">${esc(y.text)} ${esc(y.file)}</p>${field('gr','الدرجة من 100','number',y.grade??'')}<label class="block text-sm">إتقان المهارة<select id="ms" class="in"><option value="1">متقنة</option><option value="0" ${y.grade!=null&&!mastered(y)?'selected':''}>تحتاج مراجعة</option></select></label>${field('nt','ملاحظة للطالب (اختياري)','text',y.note||'')}${btn('حفظ التقييم','grade',v,'btn w-full')}`}
+ if(type==='acc'){const s=db.students[v];title='تعديل الحساب';x=field('an','اسم الطالب','text',esc(s.name))+`<label class="block text-sm">المستوى<select id="al" class="in">${LV.map((l,i)=>`<option value="${i+1}" ${s.level===i+1?'selected':''}>${l}</option>`).join('')}</select></label><p class="m text-sm">تغيير المستوى يلغي المواعيد المحجوزة.</p>`+btn('حفظ','saveacc',esc(v),'btn w-full')}
+ if(type==='ask'){title='تأكيد تثبيت الجدول';x=`<p>بعد التثبيت لن تستطيع تعديل المواعيد بنفسك.</p>`+btn('نعم، ثبّت الجدول','lock','','btn w-full')}
+ if(type==='sched'){const s=db.students[v];title='جدول '+esc(s.name);x=courses(s.level).map((c,i)=>`<label class="block text-sm">${c.name}<select id="sl-${i}" class="in"><option value="">غير محدد</option>${c.slots.map((_,k)=>`<option value="${k}" ${s.slots[c.code]===k?'selected':''}>${slotText(c,k)}</option>`).join('')}</select></label>`).join('')+btn('حفظ المواعيد','savesched',esc(v),'btn w-full')+(s.locked?btn('فك القفل ليعدّل الطالب','unlock',esc(v),'ghost w-full'):'')}
+ if(type==='del'){title='حذف الحساب';x=`<p>سيُحذف حساب ${esc(db.students[v].name)} وكل تسليماته نهائيًا.</p>`+btn('تأكيد الحذف','delacc',esc(v),'btn w-full')}
+ if(type==='drname'){title='اسم الدكتور';x=field('dn','الاسم','text',DR[v])+btn('حفظ','savedr',v,'btn w-full')}
+ if(type==='form'){
+  if(v==='content'){title='محتوى دراسي جديد';x=field('ct','العنوان')+field('cx','رابط أو وصف')+btn('نشر المحتوى','addc','','btn w-full')}
+  else if(v==='task'){title='تاسك جديد';x=field('tt','العنوان')+field('ds','الوصف')+`<label class="block text-sm">المهارة المستهدفة<select id="ts" class="in">${SK.map(s=>`<option>${s}</option>`).join('')}</select></label>`+field('td','موعد التسليم','date')+btn('نشر التاسك','addt','','btn w-full')}
+  else if(v==='new'){title='مادة جديدة للمستوى '+LV[(db.lv||1)-1];x=field('nn','اسم المادة')+field('nk','كود المادة')+btn('إضافة','addcourse','','btn w-full')}
+  else{const c=info(v);title='تعديل المادة';x=field('n-'+v,'اسم المادة','text',c.name)+field('k-'+v,'كود المادة','text',c.show)+btn('حفظ','meta',v,'btn w-full')}
+ }
+ return `<div class="fixed inset-0 z-10 flex items-center justify-center p-4" style="background:#0b1a2680"><div class="card w-full max-w-md space-y-3 overflow-y-auto" style="max-height:85vh" role="dialog" aria-modal="true" aria-label="${title}"><div class="flex justify-between gap-2"><h2 class="font-bold text-lg">${title}</h2>${btn('إغلاق','close','','ghost text-sm')}</div>${x}</div></div>`;
+}
+function render(){
+ $('app').innerHTML=(db.doc?docView():db.admin?adminView():db.current?studentView():authView())+modalView();
+}
+function staff(a,v){
+ const val=id=>esc($(id).value.trim()),no=m=>{toast(m);return false};
+ if(a==='doc'){const nm=$('nm').value.trim(),l=LVPW[$('pw').value.trim().toUpperCase()];if(!nm)return no('اكتب اسمك');if(!l)return no('كلمة المرور غير صحيحة');db.docName=nm;db.doc=courses(l)[0].code;tab=''}
+ if(a==='admin'){const nm=$('nm').value.trim();if(!nm)return no('اكتب اسمك');if($('pw').value!==PW.admin)return no('كلمة المرور غير صحيحة');db.adminName=nm;db.admin=true;tab=''}
+ if(['addc','addt','grade'].includes(a)&&db.doc&&db.docName)db.docs[db.doc]=db.docName;
+ if(a==='addc'){if(!val('ct')||!val('cx'))return no('اكتب العنوان والرابط أو الوصف');db.content.push({code:db.doc,title:val('ct'),text:val('cx')});modal=null;toast('نُشر المحتوى')}
+ if(a==='addt'){const d=$('td').value;if(!val('tt')||!val('ds')||!d)return no('أكمل العنوان والوصف والموعد');db.tasks.push({id:db.doc+'-N'+Date.now(),code:db.doc,title:val('tt'),desc:val('ds'),skill:$('ts').value,due:new Date(d+'T23:59').getTime()});modal=null;toast('نُشر التاسك ووصل إشعار للمسجلين')}
+ if(a==='grade'){const[s,t]=v.split('|'),g=$('gr').value;if(g===''||g<0||g>100)return no('الدرجة من 0 إلى 100');Object.assign(db.students[s].subs[t],{grade:+g,mastery:$('ms').value==='1',note:val('nt')});modal=null;toast('حُفظ التقييم')}
+ if(a==='lv')db.lv=+v;
+ if(a==='addcourse'){const l=db.lv||1,name=val('nn'),show=val('nk').toUpperCase(),n=courses(l).length+1;if(!name||!show)return no('الاسم والكود مطلوبان');if(n>15)return no('الحد الأقصى 15 مادة للمستوى');if(every().some(c=>c.show.toUpperCase()===show))return no('هذا الكود مستخدم');db.added[l]=n-10;db.meta[`L${l}-M${n}`]={name,show};modal=null;toast('أُضيفت المادة')}
+ if(a==='saveacc'){const s=db.students[v],name=$('an').value.trim(),l=+$('al').value;if(!name)return no('الاسم مطلوب');s.name=name;if(s.level!==l){s.level=l;s.slots={};s.locked=0}modal=null;toast('حُفظ الحساب')}
+ if(a==='unlock'){db.students[v].locked=0;modal=null;toast('فُك قفل الجدول')}
+ if(a==='savesched'){const s=db.students[v],slots={},used=new Set();for(const[i,c]of courses(s.level).entries()){const k=$('sl-'+i).value;if(k==='')continue;const y=c.slots[k],key=y.d+'-'+y.t;if(used.has(key))return no('يوجد تعارض عند '+c.name);used.add(key);slots[c.code]=+k}s.slots=slots;modal=null;toast('حُفظ الجدول')}
+ if(a==='delacc'){delete db.students[v];modal=null;toast('حُذف الحساب')}
+ if(a==='savedr'){if(!val('dn'))return no('الاسم مطلوب');DR[v]=db.dr[v]=val('dn');modal=null;toast('حُفظ الاسم')}
+ if(a==='meta'){const name=val('n-'+v),show=val('k-'+v);if(!name||!show)return no('الاسم والكود مطلوبان');if(every().some(c=>c.code!==v&&c.show.toUpperCase()===show.toUpperCase()))return no('هذا الكود مستخدم');db.meta[v]={name,show};modal=null;toast('حُفظت المادة')}
+}
+document.addEventListener('change',e=>{if(e.target.id==='pickcode'){db.doc=e.target.value;save();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal){modal=null;render()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v;
+ if(a==='role')role=v;
+ if(a==='login'){const nm=$('nm').value.trim().replace(/\s+/g,' ');if(!nm)return toast('اكتب اسمك');if(/[<>&"'|]/.test(nm))return toast('الاسم يحتوي على رموز غير مسموحة');if($('pw').value!==PW.student)return toast('كلمة المرور غير صحيحة');const k=nm.toLowerCase();if(db.students[k]){db.current=k;view='home';tab=''}else{pending=nm;view='register'}}
+ if(a==='back'){view='home';role='';pending=''}
+ if(a==='register'){const level=+$('level').value;if(!level)return toast('اختر مستواك الدراسي');const k=pending.toLowerCase();db.students[k]={id:k,name:pending,level,slots:{},subs:{}};db.current=k;view='home';tab=''}
+ if(a==='ask'){const n=courses(me().level).filter(c=>me().slots[c.code]==null).length;if(n)return toast('اختر ميعادًا لكل مادة أولًا، المتبقي: '+n);modal={type:'ask'}}
+ if(a==='lock'){me().locked=Date.now();modal=null;tab='schedule';view='home';toast('تم تثبيت الجدول')}
+ if(a==='book'){const service=$('as').value,d=$('ad').value,t=$('at').value;if(!d||d<new Date().toLocaleDateString('en-CA'))return toast('اختر تاريخًا قادمًا');if(db.appts.some(p=>p.d===d&&p.t===t&&p.service===service))return toast('هذا الموعد محجوز');db.appts.push({id:'P'+Date.now(),sid:db.current,service,d,t});toast('تم حجز الموعد')}
+ if(a==='unbook')db.appts=db.appts.filter(p=>p.id!==v);
+ if(a==='logout'){role='';db.current=null;db.doc=null;db.admin=false;view='home';tab='';modal=null;pending=''}
+ if(a==='tab'){tab=v;view='home'}
+ if(a==='open'){view='course';cur=+v;modal=null;scrollTo(0,0)}
+ if(['task','pick','review','form','bell','acc','del','drname','sched'].includes(a))modal={type:a,v};
+ if(a==='close')modal=null;
+ if(a==='slot'){
+  if(me().locked)return toast('الجدول مثبت. للتعديل ارجع إلى مدير النظام');
+  const[i,k]=v.split('-').map(Number),cs=courses(me().level),n=cs[i].slots[k];
+  const clash=cs.find((o,j)=>{const y=o.slots[me().slots[o.code]];return j!==i&&y&&y.d===n.d&&y.t===n.t});
+  if(clash)return toast('يتعارض مع '+clash.name);
+  me().slots[cs[i].code]=k;modal=null;toast('حُجز الميعاد');
+ }
+ if(a==='send'){
+  const text=$('x-'+v).value.trim(),file=$('f-'+v).files[0]?.name||'';
+  if(!text&&!file)return toast('اكتب الحل أو أرفق ملفًا');
+  me().subs[v]={text,file,at:Date.now()};modal=null;toast('أُرسل الحل للدكتور');
+ }
+ if(a==='unsend'){const old=me().subs[v];delete me().subs[v];save();render();$('x-'+v).value=old.text;return}
+ if(staff(a,v)===false)return;
+ save();render();
+});
+render();
+</script>
+</body>
+</html>
